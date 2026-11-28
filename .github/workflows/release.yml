@@ -33,9 +33,24 @@ jobs:
           echo "$RELEASE_TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' \
             || { echo "::error::Tag '$RELEASE_TAG' is not of the form v1.2.3 or v1.2.3-beta.1"; exit 1; }
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen-cli@0.2.129
       - name: Engine tests
         run: cargo test --workspace --exclude mailforensics-desktop
+      # src/wasm/ est généré (gitignoré) mais `tsc --noEmit` le vérifie via engine.worker.ts :
+      # on le construit une fois ici (indépendant de la plateforme) et on le passe aux builds.
+      - name: Build the WebAssembly engine bindings
+        run: sh apps/desktop/scripts/build-wasm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasm-bindings
+          path: apps/desktop/src/wasm/
+          if-no-files-found: error
+          retention-days: 1
 
   build:
     name: Build (${{ matrix.name }})
@@ -93,6 +108,11 @@ jobs:
             fs.writeFileSync(p, JSON.stringify(c, null, 2) + "\n");
           ' "$VERSION"
           echo "Building version $VERSION"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: wasm-bindings
+          path: apps/desktop/src/wasm/
 
       - name: Install front-end dependencies
         working-directory: apps/desktop
