@@ -39,7 +39,7 @@ corpus : `tests/corpus/pst/`. Numérotation propre à la feature, préfixe `P`.
 **⚠️ CRITICAL**: aucune user story ne commence avant la fin de cette phase.
 
 - [x] P005 Test : `crates/mf-pst/tests/oracle.rs` — pour chaque fichier présent de `expected.json`, compter éléments et pièces jointes par dossier (doit échouer : crate vide)
-- [x] P006 Appliquer `spikes/pst-browser/outlook-pst-tolerance.patch` à `vendor/outlook-pst/` (compteur d'espace libre, messages sans sous-nœuds) ; consigner dans `NOTICE.md`
+- [x] P006 Appliquer `spikes/pst-browser/outlook-pst-tolerance.patch` (prototype retiré du dépôt, voir commit `59ed720`) à `vendor/outlook-pst/` (compteur d'espace libre, messages sans sous-nœuds) ; consigner dans `NOTICE.md`
 - [x] P007 Retirer de la copie embarquée le chemin d'écriture (`writer`, `start_write`, reconstruction AMap) et remplacer les `unwrap`/`panic` déclenchables par le contenu du fichier par des erreurs ; test : PST tronqués et altérés générés depuis `support.pst` (`tests/corpus/pst/malformed/`) → erreur, jamais de panique
 - [x] P008 [P] `crates/mf-pst/src/source.rs` : trait `ByteSource`, `FileSource` (lecture positionnée), `MemSource`, lecteur paginé `Paged` (pages de 512 Ko, LRU 16, compteurs) ; tests unitaires de lecture à cheval sur deux pages et en fin de fichier
 - [x] P009 [P] `crates/mf-core/src/model.rs` : `Provenance`, `ItemSummary`, `Store`, `Folder`, `UnreadableItem`, `BoxFilter` (data-model.md) ; champ `provenance: Option<Provenance>` dans `Message`

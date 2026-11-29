@@ -8,7 +8,7 @@
 
 **Input**: User description: "Potentiellement dans le futur manipuler des fichiers PST." ; puis
 « Comment intégrer les PST : serveur externe ou serverless ? » → prototype de lecture dans le
-navigateur (`spikes/pst-browser/`) concluant ; « reprends la spécification PST ».
+navigateur (`spikes/pst-browser/`, retiré du dépôt ; voir commit `59ed720`) concluant ; « reprends la spécification PST ».
 
 ## Clarifications
 

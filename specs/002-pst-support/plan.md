@@ -14,7 +14,7 @@ lus et analysés** avec toutes les vues de la feature 001 ; export en `.msg` ave
 Approche : une crate `mf-pst` au-dessus d'une copie corrigée de `outlook-pst` (Microsoft), lisant
 par pages à travers une abstraction `ByteSource` (fichier natif ou Blob du navigateur) ; la
 conversion vers le modèle unifié réutilise celle de `mf-msg` via un trait `PropertySource`. Le
-prototype `spikes/pst-browser/` valide l'approche : 11 Mo de mémoire quelle que soit la taille,
+prototype `spikes/pst-browser/` (commit `59ed720`, retiré depuis) valide l'approche : 11 Mo de mémoire quelle que soit la taille,
 0,3 ms par message dans le navigateur, résultats identiques à libpff après correctif.
 
 ## Technical Context

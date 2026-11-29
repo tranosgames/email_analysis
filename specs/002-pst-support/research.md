@@ -2,7 +2,7 @@
 
 **Feature**: `002-pst-support` · **Date**: 2026-11-20
 
-Les mesures citées viennent du prototype `spikes/pst-browser/` (même code en natif et en
+Les mesures citées viennent du prototype `spikes/pst-browser/` (commit `59ed720`, retiré depuis du dépôt ; même code en natif et en
 WebAssembly, lecteur paginé au-dessus du fichier ou d'un Blob) et d'un passage du moteur actuel
 sur le corpus de la feature 001.
 
