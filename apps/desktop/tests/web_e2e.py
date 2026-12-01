@@ -245,6 +245,9 @@ def main() -> int:
         # P036 : une boîte tronquée parmi les fichiers ouverts ne bloque pas les autres.
         cut_pst = pathlib.Path(tempfile.mkdtemp()) / "boite-tronquee.pst"
         cut_pst.write_bytes(SUPPORT_PST.read_bytes()[: 1_033_216 * 30 // 100])
+        # Sélection de fichiers seulement : ni bouton « Ouvrir un dossier », ni sélecteur de dossier.
+        check(page.locator("#open-folder").count() == 0, "aucun bouton d'ouverture de dossier")
+        check(fc.value.element.get_attribute("webkitdirectory") is None, "le sélecteur n'accepte que des fichiers")
         fc.value.set_files([str(p) for p in MAILS] + [str(BROKEN), str(cut_pst)])
         page.wait_for_selector(".message-item.failed")
         items = page.locator(".message-item:not(.failed)")

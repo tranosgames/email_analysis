@@ -37,7 +37,7 @@
 
 ### User Story 1 - Ingérer et lire des preuves sans les altérer (Priority: P1) 🎯 MVP
 
-L'analyste glisse un ou plusieurs fichiers `.eml` / `.msg` (ou un dossier) dans la fenêtre, comme
+L'analyste glisse un ou plusieurs fichiers `.eml` / `.msg` dans la fenêtre, comme
 dans msg-reader. Chaque fichier est immédiatement haché, puis apparaît dans une liste latérale
 (expéditeur, objet, date, indicateurs « PJ » / « alerte »). En sélectionnant un message, il voit un
 panneau de lecture avec l'en-tête lisible (De, À, Cc, Cci, Objet, Date), le corps rendu de façon
@@ -200,7 +200,7 @@ outil tiers de référence.
 
 **Ingestion & intégrité**
 
-- **FR-001**: Le système DOIT accepter des fichiers `.eml` et `.msg` par glisser-déposer, sélection de fichiers et sélection de dossier (récursive), ainsi qu'à l'ouverture via l'association de fichiers du système.
+- **FR-001**: Le système DOIT accepter des fichiers `.eml` et `.msg` par glisser-déposer, sélection de fichiers et ouverture via l'association de fichiers du système. Les dossiers ne sont pas acceptés : un dossier déposé ou passé au lancement est refusé et signalé, jamais parcouru (amendement du 2026-12-01 : la sélection de dossier récursive a été retirée, l'analyste choisit explicitement chaque preuve).
 - **FR-002**: Le système DOIT détecter le format par signature de contenu, indépendamment de l'extension.
 - **FR-003**: Le système DOIT calculer SHA-256 et MD5 de chaque preuve avant tout parsing et les afficher.
 - **FR-004**: Le système NE DOIT JAMAIS écrire, renommer, verrouiller ou modifier une preuve ni son répertoire.

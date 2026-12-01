@@ -1,12 +1,14 @@
-// Entrée des fichiers (rôle de FileHandler.js dans msg-reader) : boutons, glisser-déposer
+// Entrée des fichiers (rôle de FileHandler.js dans msg-reader) : bouton, glisser-déposer
 // plein écran, fichiers passés au lancement. Deux cibles :
 // - bureau (Tauri) : dialogue natif et chemins absolus ;
-// - web : <input type="file"> et glisser-déposer HTML5, dossiers parcourus récursivement.
+// - web : <input type="file"> et glisser-déposer HTML5.
+// Seuls des fichiers sont acceptés : un dossier déposé est refusé et signalé, jamais parcouru.
 
-import { inTauri, initialPaths, openSources, pickPaths, type WebFile } from "./ipc";
+import { inTauri, initialPaths, openSources, pickPaths, type OpenResult, type WebFile } from "./ipc";
 import type { MessageHandler } from "./MessageHandler";
 
-const MAIL_EXT = /\.(eml|msg|pst|ost)$/i;
+/** Message affiché pour un dossier déposé (même texte que côté bureau, dans main.rs). */
+export const FOLDER_REFUSED = "dossier refusé : seuls des fichiers .eml, .msg, .pst ou .ost peuvent être ouverts";
 
 export class FileHandler {
   private overlay = document.getElementById("drop-overlay") as HTMLDivElement;
@@ -14,8 +16,7 @@ export class FileHandler {
   constructor(private state: MessageHandler) {}
 
   async init(): Promise<void> {
-    document.getElementById("open-files")?.addEventListener("click", () => this.pick(false));
-    document.getElementById("open-folder")?.addEventListener("click", () => this.pick(true));
+    document.getElementById("open-files")?.addEventListener("click", () => this.pick());
 
     if (inTauri) {
       const { getCurrentWebview } = await import("@tauri-apps/api/webview");
@@ -35,21 +36,18 @@ export class FileHandler {
     }
   }
 
-  private async pick(directory: boolean): Promise<void> {
+  private async pick(): Promise<void> {
     if (inTauri) {
-      const paths = await pickPaths(directory);
+      const paths = await pickPaths();
       if (paths.length) await this.open(paths);
       return;
     }
     const input = document.createElement("input");
     input.type = "file";
     input.multiple = true;
-    if (directory) input.webkitdirectory = true;
-    else input.accept = ".eml,.msg,.pst,.ost,message/rfc822,application/vnd.ms-outlook";
+    input.accept = ".eml,.msg,.pst,.ost,message/rfc822,application/vnd.ms-outlook";
     input.addEventListener("change", () => {
-      const files = [...(input.files ?? [])]
-        .map((file) => ({ path: file.webkitRelativePath || file.name, file }))
-        .filter((f) => !directory || MAIL_EXT.test(f.path));
+      const files = [...(input.files ?? [])].map((file) => ({ path: file.name, file }));
       if (files.length) void this.open(files);
     });
     input.click();
@@ -72,40 +70,29 @@ export class FileHandler {
       depth = 0;
       this.overlay.hidden = true;
       const items = [...(e.dataTransfer?.items ?? [])];
+      // webkitGetAsEntry distingue fichiers et dossiers ; les dossiers sont refusés.
       const entries = items.map((i) => i.webkitGetAsEntry()).filter((x): x is FileSystemEntry => !!x);
       void (async () => {
         const files: WebFile[] = [];
+        const refused: OpenResult[] = [];
         if (entries.length) {
-          for (const entry of entries) await collect(entry, files, entry.isFile);
+          for (const entry of entries) {
+            if (entry.isFile) {
+              const file = await new Promise<File>((res, rej) => (entry as FileSystemFileEntry).file(res, rej));
+              files.push({ path: entry.name, file });
+            } else refused.push({ kind: "failed", path: entry.name, error: FOLDER_REFUSED });
+          }
         } else {
           for (const file of e.dataTransfer?.files ?? []) files.push({ path: file.name, file });
         }
-        if (files.length) await this.open(files);
+        if (files.length) await this.open(files, refused);
+        else if (refused.length) this.state.addResults(refused);
       })();
     });
   }
 
-  async open(sources: string[] | WebFile[]): Promise<void> {
+  async open(sources: string[] | WebFile[], refused: OpenResult[] = []): Promise<void> {
     this.state.lastNotice = "Analyse en cours…";
-    this.state.addResults(await openSources(sources));
-  }
-}
-
-/** Parcours récursif d'une entrée déposée ; dans un dossier, seuls les .eml / .msg sont retenus. */
-async function collect(entry: FileSystemEntry, out: WebFile[], explicit: boolean): Promise<void> {
-  const path = entry.fullPath.replace(/^\//, "");
-  if (entry.isFile) {
-    if (!explicit && !MAIL_EXT.test(entry.name)) return;
-    const file = await new Promise<File>((res, rej) => (entry as FileSystemFileEntry).file(res, rej));
-    out.push({ path, file });
-    return;
-  }
-  const reader = (entry as FileSystemDirectoryEntry).createReader();
-  // readEntries renvoie les entrées par lots : lire jusqu'à épuisement.
-  for (;;) {
-    const batch = await new Promise<FileSystemEntry[]>((res, rej) => reader.readEntries(res, rej));
-    if (!batch.length) break;
-    batch.sort((a, b) => a.name.localeCompare(b.name));
-    for (const child of batch) await collect(child, out, false);
+    this.state.addResults([...refused, ...(await openSources(sources))]);
   }
 }

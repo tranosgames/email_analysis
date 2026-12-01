@@ -47,7 +47,7 @@ description: "Task list for 003 — Version web locale"
 
 - [x] W010 [US1] Web Worker `apps/desktop/src/engine.worker.ts` (chargement wasm, transfert sans copie)
 - [x] W011 [US1] Backend web dans `apps/desktop/src/ipc.ts` : état des preuves, doublons par SHA-256, résumé identique au backend Tauri, limite 500 Mo (FR-W07)
-- [x] W012 [US1] `FileHandler.ts` : sélection de fichiers et de dossier (`webkitdirectory`), glisser-déposer HTML5 avec parcours récursif des dossiers (`webkitGetAsEntry`), filtre `.eml`/`.msg` dans les dossiers
+- [x] W012 [US1] `FileHandler.ts` : sélection de fichiers, glisser-déposer HTML5 (`webkitGetAsEntry`) — *2026-12-01 : sélection et parcours de dossiers retirés, un dossier déposé est refusé et signalé (FR-W03)*
 - [x] W013 [US1] Retirer le mode démo JSON (`scripts/make-demo.py`, branche `?demo` de `ipc.ts`)
 
 **Checkpoint**: MVP web fonctionnel.

@@ -88,36 +88,9 @@ fn summary(id: usize, a: &Analyzed) -> Summary {
     }
 }
 
-/// Dossiers : on ne retient que les `.eml` / `.msg` ; fichiers déposés : tous (détection par signature).
-fn expand(paths: Vec<String>) -> Vec<PathBuf> {
-    fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
-        let Ok(rd) = std::fs::read_dir(dir) else {
-            return;
-        };
-        let mut entries: Vec<_> = rd.filter_map(Result::ok).map(|e| e.path()).collect();
-        entries.sort();
-        for p in entries {
-            if p.is_dir() {
-                walk(&p, out);
-            } else if p.extension().is_some_and(|e| {
-                ["eml", "msg", "pst", "ost"]
-                    .iter()
-                    .any(|x| e.eq_ignore_ascii_case(x))
-            }) {
-                out.push(p);
-            }
-        }
-    }
-    let mut out = Vec::new();
-    for p in paths.into_iter().map(PathBuf::from) {
-        if p.is_dir() {
-            walk(&p, &mut out)
-        } else {
-            out.push(p)
-        }
-    }
-    out
-}
+/// Message renvoyé pour un dossier (même texte que `FOLDER_REFUSED` dans FileHandler.ts).
+const FOLDER_REFUSED: &str =
+    "dossier refusé : seuls des fichiers .eml, .msg, .pst ou .ost peuvent être ouverts";
 
 #[tauri::command]
 fn open_paths(
@@ -125,11 +98,19 @@ fn open_paths(
     state: tauri::State<'_, AppState>,
     app: tauri::AppHandle,
 ) -> Vec<OpenResult> {
-    let files = expand(paths);
-    let mut results = Vec::with_capacity(files.len());
+    let mut results = Vec::with_capacity(paths.len());
     let keys = state.keys.lock().unwrap_or_else(|e| e.into_inner()).clone();
-    for f in files {
+    for f in paths.into_iter().map(PathBuf::from) {
         let path = f.display().to_string();
+        // Seuls des fichiers sont acceptés : un dossier (déposé ou passé au lancement) est
+        // refusé et signalé, jamais parcouru.
+        if f.is_dir() {
+            results.push(OpenResult::Failed {
+                path,
+                error: FOLDER_REFUSED.to_string(),
+            });
+            continue;
+        }
         if is_mailbox(&f) {
             results.push(open_mailbox(f, path, &state, app.clone()));
             continue;

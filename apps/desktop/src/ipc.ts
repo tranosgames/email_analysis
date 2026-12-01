@@ -643,12 +643,12 @@ function downloadBytes(data: ArrayBuffer, name: string): string {
 }
 
 /** Dialogue natif (bureau) ; côté web, FileHandler utilise un <input type="file">. */
-export async function pickPaths(directory: boolean): Promise<string[]> {
+export async function pickPaths(): Promise<string[]> {
   const { open } = await import("@tauri-apps/plugin-dialog");
   const picked = await open({
     multiple: true,
-    directory,
-    filters: directory ? undefined : [{ name: "Courriels et boîtes Outlook", extensions: ["eml", "msg", "pst", "ost"] }],
+    directory: false,
+    filters: [{ name: "Courriels et boîtes Outlook", extensions: ["eml", "msg", "pst", "ost"] }],
   });
   if (!picked) return [];
   return Array.isArray(picked) ? picked : [picked];

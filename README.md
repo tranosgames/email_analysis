@@ -151,8 +151,8 @@ the file is read in slices, never copied into memory, so even a large mailbox st
 
 ### Desktop app
 
-Windows, macOS and Linux. Drag and drop files or whole folders, open directly from the file
-manager. Installers are attached to each [release](https://github.com/tranosgames/email_analysis/releases).
+Windows, macOS and Linux. Drag and drop files (folders are refused: each piece of evidence is chosen
+explicitly), or open them directly from the file manager. Installers are attached to each [release](https://github.com/tranosgames/email_analysis/releases).
 
 ```console
 cd apps/desktop

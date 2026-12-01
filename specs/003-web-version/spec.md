@@ -20,7 +20,7 @@
 ### User Story 1 - Analyser des emails dans le navigateur sans installation (Priority: P1) 🎯 MVP
 
 L'analyste ouvre la page web (hébergée, ou fichier local ouvert dans le navigateur), glisse des
-fichiers `.eml` / `.msg` ou un dossier, et obtient exactement la même vue que dans l'application
+fichiers `.eml` / `.msg`, et obtient exactement la même vue que dans l'application
 de bureau : liste des messages, scellé de la preuve (SHA-256, MD5), bouton « Afficher les
 en-têtes », fichiers contenus, URL, ouverture des messages joints.
 
@@ -34,7 +34,7 @@ fichiers et URL affichés sont identiques à ceux de `mf show --json` pour chaqu
 
 1. **Given** la page chargée, **When** l'analyste dépose 2 `.eml` et 1 `.msg`, **Then** les 3 messages apparaissent avec les mêmes empreintes que l'application de bureau.
 2. **Given** un message affiché, **When** il appuie sur `H`, **Then** tous les en-têtes bruts se déplient comme dans l'application de bureau.
-3. **Given** un dossier déposé contenant des sous-dossiers, **When** il est traité, **Then** tous les `.eml`/`.msg` qu'il contient sont chargés, les autres fichiers ignorés.
+3. **Given** un dossier déposé, **When** il est traité, **Then** il est refusé et signalé dans la liste (« dossier refusé »), sans être parcouru ; les fichiers déposés avec lui sont ouverts normalement (amendement du 2026-12-01).
 4. **Given** un fichier illisible, **When** il est déposé, **Then** il est listé en erreur et les autres sont traités.
 
 ---
@@ -84,7 +84,7 @@ peut aussi la livrer comme un dossier statique à ouvrir hors-ligne.
 
 - **FR-W01**: La page DOIT analyser les fichiers `.eml` et `.msg` entièrement dans le navigateur, avec le même moteur que l'application de bureau.
 - **FR-W02**: La page NE DOIT émettre aucune requête réseau après son chargement initial, et ne DOIT transmettre aucun octet de preuve.
-- **FR-W03**: La page DOIT accepter fichiers et dossiers par glisser-déposer et par sélection (fichiers, dossier).
+- **FR-W03**: La page DOIT accepter des fichiers par glisser-déposer et par sélection de fichiers. Les dossiers sont refusés et signalés (amendement du 2026-12-01, aligné sur FR-001).
 - **FR-W04**: La page DOIT offrir les vues de la feature 001 livrées : liste, scellé (SHA-256, MD5), bouton des en-têtes (FR-035), fichiers contenus (FR-036), URL (FR-037), messages joints, raccourcis clavier.
 - **FR-W05**: Les résultats (empreintes, en-têtes, fichiers, URL) DOIVENT être identiques à ceux de l'application de bureau et de la CLI pour un même fichier.
 - **FR-W06**: La page DOIT indiquer à l'analyste que l'analyse est locale et que les fichiers ne sont ni envoyés ni modifiés.
